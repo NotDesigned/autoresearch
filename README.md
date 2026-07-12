@@ -49,6 +49,25 @@ Hi have a look at program.md and let's kick off a new experiment! let's do the s
 
 The `program.md` file is essentially a super lightweight "skill".
 
+## Auditable multi-agent runs
+
+For several agents sharing one local GPU, use `experiment_harness.py` instead
+of launching `train.py` directly. It snapshots each agent's worktree, freezes
+the Run identity, serializes executions with a per-GPU file lock, captures
+attempt-specific logs and metrics, and permits exactly one execution per Run.
+
+```bash
+python experiment_harness.py prepare baseline-20260712T060000Z --source . --gpu 0
+python experiment_harness.py run baseline-20260712T060000Z
+python experiment_harness.py status baseline-20260712T060000Z
+python experiment_harness.py logs baseline-20260712T060000Z --lines 50
+python experiment_harness.py collect baseline-20260712T060000Z
+```
+
+See [docs/experiment_harness.md](docs/experiment_harness.md) for the immutable
+identity, file layout, worktree workflow, locking, and failure semantics. The
+harness does not modify `prepare.py` or `train.py` and does not retry failures.
+
 ## Project structure
 
 ```
